@@ -26,7 +26,7 @@ from eca_analysis.driver_attribution import (
 )
 
 DATA_ROOT = "/home/users/elena.dauster/Documents/python/CoinCalc"
-NEW_OUT = "/home/users/elena.dauster/giving_david_my_data/data/decomposition"
+NEW_OUT = "/home/users/elena.dauster/giving_david_my_data/data/CC_compound_outputs"
 
 cfg = AttributionConfig(
     # corrected UK-wide compound events (from the new pipeline)
@@ -67,5 +67,3 @@ if __name__ == "__main__":
         ann.to_csv(f"{cfg.out_dir}/annual_{ens}.csv")
         gam.to_csv(f"{cfg.out_dir}/gamma_{ens}.csv")
     print(f"\nAll outputs in {cfg.out_dir}")
-    print("Point the existing plotting scripts' OUT_DIR at that folder; "
-          "column names are unchanged.")

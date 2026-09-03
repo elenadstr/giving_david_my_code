@@ -44,7 +44,8 @@ class MSLPConfig:
     storms_csv_template: str
     blocking_hist_csv_template: str
     blocking_fut_csv_template: str
-    out_dir: str = "."
+    out_dir: str = "/home/users/elena.dauster/giving_david_my_data/data/CC_compound_outputs/mslp/"
+
     psl_dir_template: str = ("/data/users/qump1/data/qump_hadgem3/GA7/COUPLED/"
                              "ukcp18_csspchina_daily_by_decade/"
                              "r001i1p0{ensemble}/global/psl")
@@ -173,19 +174,16 @@ def category_percentages(dates_df: pd.DataFrame):
 # PSL compositing (needs iris + the qump PSL archive)
 # --------------------------------------------------------------------------- #
 def composite_mslp(cfg: MSLPConfig, dates_df: pd.DataFrame):
-    """Composite JJA PSL anomalies over the tagged compound days, per
-    category/period, saving ensemble-mean NetCDFs to cfg.out_dir. Members with
-    no events in a category/period contribute an all-NaN field (excluded from
-    the nanmean rather than diluting it)."""
     import glob
     import os
     import warnings
     import iris
     from iris.time import PartialDateTime
 
-    lat_constraint = iris.Constraint(latitude=lambda cell: 0 <= cell)
+    lat_constraint = iris.Constraint(latitude=lambda cell: 35 <= cell<= 80)
     filled = _filled_dates_by_category(dates_df)
-    anomalies = {c: {"historical": [], "future": []} for c in PLOT_CATEGORIES}
+    anomalies_hist_ref = {c: {"historical": [], "future": []} for c in PLOT_CATEGORIES}
+    anomalies_own_ref  = {c: {"historical": [], "future": []} for c in PLOT_CATEGORIES}
 
     for ensemble in cfg.ensembles:
         clim, cubes = {}, {}
@@ -206,28 +204,37 @@ def composite_mslp(cfg: MSLPConfig, dates_df: pd.DataFrame):
                 dd = filled[cat][
                     (filled[cat].period == period_name)
                     & (filled[cat].ensemble == ensemble)]
-                anomalies[cat][period_name].append(
+                anomalies_hist_ref[cat][period_name].append(
+                    _anom_or_nan(dd, cubes[period_name], clim["historical"],
+                                 yr0, yr1))
+                anomalies_own_ref[cat][period_name].append(
                     _anom_or_nan(dd, cubes[period_name], clim[period_name],
                                  yr0, yr1))
 
     os.makedirs(cfg.out_dir, exist_ok=True)
-    means = {}
-    for cat in PLOT_CATEGORIES:
-        means[cat] = {}
-        for period in ("historical", "future"):
-            stack = np.stack([c.data for c in anomalies[cat][period]])
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", RuntimeWarning)
-                mean_data = np.nanmean(stack, axis=0)
-            n_members = int(np.max(np.sum(~np.isnan(stack), axis=0)))
-            em = anomalies[cat][period][0].copy()
-            em.data = mean_data
-            em.attributes["n_members"] = n_members
-            em = em.extract(lat_constraint & lon_constraint)
-            iris.save(em, f"{cfg.out_dir}/mslp_anomaly_{cat}_{period}"
-                          f"_ensemble_mean.nc")
-            means[cat][period] = em
-    return means
+
+    def _build_means(anomalies_dict, nc_suffix):
+        means = {}
+        for cat in PLOT_CATEGORIES:
+            means[cat] = {}
+            for period in ("historical", "future"):
+                stack = np.stack([c.data for c in anomalies_dict[cat][period]])
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", RuntimeWarning)
+                    mean_data = np.nanmean(stack, axis=0)
+                n_members = int(np.max(np.sum(~np.isnan(stack), axis=0)))
+                em = anomalies_dict[cat][period][0].copy()
+                em.data = mean_data
+                em.attributes["n_members"] = n_members
+                em = em.extract(lat_constraint & lon_constraint)
+                iris.save(em, f"{cfg.out_dir}/mslp_anomaly_{cat}_{period}"
+                              f"_ensemble_mean_{nc_suffix}.nc")
+                means[cat][period] = em
+        return means
+
+    means_hist_ref = _build_means(anomalies_hist_ref, "wrt_hist_clim")
+    means_own_ref  = _build_means(anomalies_own_ref,  "wrt_own_clim")
+    return means_hist_ref, means_own_ref
 
 
 def _filled_dates_by_category(dates_df):
@@ -295,11 +302,13 @@ def _anom_or_nan(dates_df, cube, clim_cube, yr0, yr1):
 # --------------------------------------------------------------------------- #
 def plot_mslp_figure(cfg: MSLPConfig, dates_df: pd.DataFrame,
                      means: Optional[dict], out_path: str,
-                     levels=None):
+                     levels=None, clim_label: str = ""):
     """Maps (category x period) + per-category percentage bars (paper Fig 9).
 
     ``means`` maps category -> {'historical','future'} -> iris cube. If None,
     the NetCDFs written by composite_mslp are loaded from cfg.out_dir.
+    ``clim_label`` is appended to the colorbar label to distinguish the two
+    figures, e.g. "wrt own clim" or "wrt historical clim".
     """
     import os
     import matplotlib
@@ -350,8 +359,11 @@ def plot_mslp_figure(cfg: MSLPConfig, dates_df: pd.DataFrame,
                         ha="right")
 
     cbar_ax = fig.add_axes([0.25, 0.4, 0.55, 0.025])
+    cb_label = "MSLP anomaly (hPa)"
+    if clim_label:
+        cb_label += f"  [{clim_label}]"
     fig.colorbar(cf, cax=cbar_ax, orientation="horizontal").set_label(
-        "MSLP anomaly (hPa)", fontsize=11)
+        cb_label, fontsize=11)
 
     y_max = max(max(max(ens_pct[p][c]) for p in ("historical", "future"))
                 for c in PLOT_CATEGORIES) or 1.0

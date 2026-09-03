@@ -1,30 +1,5 @@
 """JJAS compound-precipitation-event pipeline.
 
-Pure-Python replacement for the rpy2/CoinCalc driver script. Differences from
-the original, all deliberate and documented:
-
-1. R/rpy2/CoinCalc removed; ECA is :mod:`eca_analysis.eca` (validated against
-   the CoinCalc R source and cross-checked against the PyPI ``event-analysis``
-   package -- see tests/).
-2. **JJAS only**: analysis is restricted to June--September.
-3. **Year-blocked**: ECA and compound classification operate within
-   (year, JJAS) blocks, so nothing bridges September -> next June.
-   "no events" days are JJAS days only.
-4. **Corrected compound definition** (maintainer-confirmed): a wet event is
-   compound iff another wet event lies within the ECA window
-   (lags tau..tau+delT) before or after it, in the same block -- i.e. the
-   union of the self-ECA precursor and trigger indices. The legacy
-   meteo_window dedup + forward-expansion is removed from the pipeline: it
-   misclassified the first event of every episode as single, and used a
-   linkage window inconsistent with the ECA window (e.g. an event 6 days
-   after an episode is NOT compound when tau+delT < 6). Legacy functions
-   remain in :mod:`eca_analysis.compound` for comparison runs.
-5. Cubes are loaded once per region (the original loaded each cube twice).
-6. The summary table no longer references undefined globals (``p_wet`` /
-   ``p_dry`` -- a latent NameError in the original); event probabilities are
-   computed from JJAS day counts, and compound episode/day counts are added.
-
-Everything the UI/advanced users may want to toggle is in :class:`ECAConfig`.
 """
 
 from __future__ import annotations
@@ -96,14 +71,7 @@ def _load_region_series(cfg: ECAConfig, ensemble: str, region: str):
 
 
 def run(cfg: ECAConfig) -> pd.DataFrame:
-    """Run the full sweep. Writes, per (ensemble, threshold, delT):
-
-    * ``{prefix}{ensemble}_events_{thr}mmh_delT_{d}_JJAS.csv`` -- single /
-      compound / no-events yyyymmdd columns (same layout as before, JJAS days
-      only, dates pooled across regions exactly as in the original), and
-    * one aggregate ``eca_summary_JJAS.csv`` with counts, rates and p-values
-      per (ensemble, region, threshold, delT) -- the statistics the original
-      computed but never saved.
+    """Run the full sweep. Writes, per (ensemble, threshold, delT)
 
     Returns the summary DataFrame.
     """

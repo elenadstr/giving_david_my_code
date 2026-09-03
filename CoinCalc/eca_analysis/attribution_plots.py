@@ -3,8 +3,7 @@
 Reads the CSVs written by ``run_driver_attribution.py``:
   all_decomposition_results.csv, combinations_hist/fut.csv,
   annual_{ens}.csv, gamma_{ens}.csv
-
-Reproduces, with the legacy styling:
+makeS: 
   1. plot_decomposition   -- two-panel Fig-6-style bar chart. Panel (b) uses
      the explicit ``A_S_t1..``/``A_B_S_t1..`` columns, with orange = AR+Storm
      and cyan = AR+Storm+HPNS as in the paper caption (the legacy snippet had
@@ -65,7 +64,7 @@ def plot_decomposition(decomp_csv: str, out_path: str):
     x = np.arange(n)
     bw = 0.4
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(16, 14))
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(16, 15))
 
     # ---- (a) delta p(C) vs stacked combination contributions ----
     ax1.bar(x - bw / 2, d["A_only_delta_p_C"], width=bw,
@@ -80,10 +79,11 @@ def plot_decomposition(decomp_csv: str, out_path: str):
         handles.append(plt.Rectangle((0, 0), 1, 1, fc=c,
                                      edgecolor="black", linewidth=0.5))
         labels.append(l)
-    ax1.set_ylabel("Probability", fontsize=12)
+    ax1.set_ylabel("Probability", fontsize=14)
     ax1.set_xticks(x)
+    ax1.set_title("Decomposition of $\Delta p(C)$ into contributions from AR, HPNS block and storm combinations", fontsize=16)
     ax1.set_xticklabels(ens, rotation=45, ha="right")
-    ax1.legend(handles, labels, loc="upper left", frameon=True, fontsize=12)
+    ax1.legend(handles, labels, loc="upper left", frameon=True, fontsize=14)
     ax1.axhline(0, color="black", linewidth=0.8)
 
     # ---- (b) AR+Storm & AR+Storm+HPNS totals, plus t1/t2/t3 breakdown ----
@@ -109,14 +109,15 @@ def plot_decomposition(decomp_csv: str, out_path: str):
     ax2.set_xticklabels(ens, rotation=45, ha="right")
     ax2.axhline(0, color="black", linewidth=0.8)
     ax2.set_ylabel("Probability", fontsize=14)
-    ax2.set_xlabel("Ensemble", fontsize=14)
+    ax2.set_xlabel("Ensemble member", fontsize=14)
+    ax2.set_title("Decomposition of AR+Storm and AR+Storm+HPNS block contributions into t$_1$/t$_2$/t$_3$ terms", fontsize=16)
     ax2.legend(handles=[
         mpatches.Patch(color=c_as, label="A+S contribution"),
         mpatches.Patch(color=c_abs, label="A+B+S contribution"),
         mpatches.Patch(color=t_colors[0], label=r"t$_1$ = $\Delta\gamma\cdot p(D)_h$"),
         mpatches.Patch(color=t_colors[1], label=r"t$_2$ = $\Delta p(D)\cdot\gamma_h$"),
         mpatches.Patch(color=t_colors[2], label=r"t$_3$ = $\Delta\gamma\cdot\Delta p(D)$"),
-    ], loc="upper left", fontsize=12, frameon=True)
+    ], loc="upper left", fontsize=14, frameon=True)
 
     fig.tight_layout()
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -200,7 +201,7 @@ def plot_rolling_gamma(out_dir: str, ensembles: Sequence[str], out_path: str,
     ax.grid(alpha=0.25)
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    fig.savefig(out_path, dpi=180, bbox_inches="tight")
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return out_path
 
@@ -255,6 +256,6 @@ def plot_joint_AS_timeseries(out_dir: str, ensembles: Sequence[str],
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     fig.tight_layout()
-    fig.savefig(out_path, dpi=180, bbox_inches="tight")
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return out_path

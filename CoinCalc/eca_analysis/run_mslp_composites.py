@@ -41,12 +41,19 @@ if __name__ == "__main__":
         ["ensemble", "period", "compound_window_start", "compound_window_end"])
     print(events.groupby(["period", "category"]).size().to_string())
 
-    means = None
+    means_hist_ref = means_own_ref = None
     if RECOMPUTE_COMPOSITES:
         print("\nCompositing PSL anomalies (this reads the qump archive)...")
-        means = composite_mslp(cfg, dates_df)
+        means_hist_ref, means_own_ref = composite_mslp(cfg, dates_df)
 
-    out = plot_mslp_figure(
-        cfg, dates_df, means,
-        f"{cfg.out_dir}/mslp_anomaly_with_percentages.png")
-    print(f"\nwrote {out}")
+    out1 = plot_mslp_figure(
+        cfg, dates_df, means_hist_ref,
+        f"{cfg.out_dir}/mslp_anomaly_wrt_hist_clim.png",
+        clim_label="wrt historical clim")
+    print(f"\nwrote {out1}")
+
+    out2 = plot_mslp_figure(
+        cfg, dates_df, means_own_ref,
+        f"{cfg.out_dir}/mslp_anomaly_wrt_own_clim.png",
+        clim_label="wrt own clim")
+    print(f"wrote {out2}")

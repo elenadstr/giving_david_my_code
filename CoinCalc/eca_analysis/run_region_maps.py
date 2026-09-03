@@ -10,7 +10,7 @@ from eca_analysis.region_maps import (
 )
 
 #the tidy CSV from run_compound_eca_windows.py
-CSV = "/home/users/elena.dauster/giving_david_my_data/data/CC_compound_outputs/window_figs/compound_eca_windows.csv"
+CSV = "/home/users/elena.dauster/giving_david_my_data/data/CC_compound_outputs/compound_eca_windows.csv"
 
 GEOJSON = "/data/users/ukcpsis/ukcp/ukcp-spatial-files/spatial-files/ukcp18-uk-land-region-hires/ukcp18-uk-land-region-hires.geojson"
 
@@ -20,7 +20,7 @@ PANELS = [
     ("2050-2080", "fixed",         "2050 - 2080 fixed threshold"),
     ("2050-2080", "thermodynamic", "2050 - 2080 thermo threshold"),]
 
-OUT = "/home/users/elena.dauster/giving_david_my_data/data/CC_compound_outputs/colouring_regions.png"
+OUT = "/home/users/elena.dauster/giving_david_my_data/outputs/eca_windows/colouring_regions.png"
 
 # If the first run prints unmatched regions, copy the printed geo_region values
 # into this mapping and re-run. (Common: South East England may be

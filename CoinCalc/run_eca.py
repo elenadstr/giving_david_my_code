@@ -33,13 +33,13 @@ cfg = ECAConfig(
     season=(6, 7, 8, 9),             # JJAS; blocks are per calendar year
     ensemble_prefix="p110",          # filename prefix
 
-    # ---- statistics ------------------------------------------------------
+    # stats
     sigtest="poisson",               # exact analytic (fast); or
     # sigtest="shuffle.surrogate",   # within-block shuffle test (slow:
     # shuffle_reps=1000,             #   reps x blocks x regions x combos)
     # seed=42,                       # reproducible shuffle p-values
 
-    # ---- advanced: swap the event detector -------------------------------
+    #  swap the event detector 
     # Any callable (data, len_wet, threshold) -> 0/1 array, applied per
     # (year, JJAS) block. Default is flag_wet_events (strict > threshold).
     # ex:inclusive threshold instead:

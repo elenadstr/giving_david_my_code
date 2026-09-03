@@ -10,11 +10,6 @@ Reproduces the three-panel figure (e.g. 1980-2010 fixed, 2050-2080 fixed,
 ``sum over ensembles of significant`` for that (period, regime) -- exactly the
 ``sum(results_*[region][ens][period_index])`` in the original notebook.
 
-The merge between the analysis regions (underscored codes / pretty names) and
-the GeoJSON's own region field is the fragile part: if a name doesn't match,
-that region silently vanishes from the map. This module therefore requires an
-explicit ``code_to_geo`` mapping and **prints any analysis region that fails to
-match a geometry**, rather than dropping it quietly.
 """
 
 from __future__ import annotations

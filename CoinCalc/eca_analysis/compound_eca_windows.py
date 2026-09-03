@@ -1,6 +1,6 @@
 """Compound-event ECA over sliding 30-year windows, with significance band.
 
-Reproduces the multi-panel regional figures (fixed-threshold and
+for maint the multi-panel regional figures (fixed-threshold and
 thermodynamic-threshold) from the original rpy2/CoinCalc analysis, using the
 pure-Python engine in :mod:`eca_analysis`.
 
@@ -14,14 +14,13 @@ this computes, on the JJAS extreme-rain series:
                   distribution of that count (blue shaded band).
 * ``significant`` -- 1 if ``k_trig > band_hi`` else 0 (the ``results_*`` dicts).
 
-Two reproduction modes (``year_blocked``):
+i made two reproduction modes, david prefers the FAlese mode (``year_blocked``):
 * ``True``  (default) -- JJAS days are grouped by year within each window;
   coincidences and the null never bridge a Sep->next-Jun boundary. The null is
-  an exact Poisson-binomial over the ~30 JJAS blocks. Consistent with the rest
-  of eca_analysis.
+  an exact Poisson-binomial over the ~30 JJAS blocks. 
 * ``False`` -- JJAS months concatenated across the window (Sep abuts next Jun),
-  a single binomial null. Faithful to the original figures; numbers run higher
-  because cross-year coincidences are retained.
+  a single binomial null. numbers ae higher than with method above cause 
+  cross-year coincidences are retained.
 
 Threshold regimes:
 * fixed -- a constant threshold (default 20 mm/hr).
@@ -30,11 +29,6 @@ Threshold regimes:
   style shift). As in the original, the thermodynamic figure draws its band
   from the shifted-threshold series but keeps the red points on the fixed
   threshold, so the two are directly comparable.
-
-Notes / caveats (unchanged from the original method, surfaced for honesty):
-* The analytic binomial null assumes independent series; here it is applied to
-  self-ECA (series vs itself). Kept for comparability with the original.
-* ``tau`` defaults to 1 and ``delT`` is chosen per run, matching the pipeline.
 """
 
 from __future__ import annotations
@@ -370,9 +364,9 @@ def plot_region_4panel(df, cfg: WindowConfig, region_code, ensemble, out_path,
                    color="#E63946", edgecolor="black", s=80)
         ax.set_xticks(list(x)); ax.set_xticklabels(periods, rotation=45)
         ax.set_ylabel("Number of coincidences", fontsize=16)
-        ax.set_title(f"{tag} {thr_label}\n{name}, p110{ensemble}", fontsize=16)
+        ax.set_title(f"{tag} {thr_label}, {name}", fontsize=16)
         ax.grid(axis="y", linestyle="--", alpha=0.6)
-        ax.legend(loc="upper left", fontsize=9)
+        ax.legend(loc="upper left", fontsize=16)
 
     _panel_ab(axes[0, 0], "fixed",
               "a) Fixed threshold (20 mm/hr)", "")
@@ -391,7 +385,7 @@ def plot_region_4panel(df, cfg: WindowConfig, region_code, ensemble, out_path,
         ax.set_xticks(list(x)); ax.set_xticklabels(periods, rotation=45, ha="right")
         ax.set_yticks(range(len(ensembles))); ax.set_yticklabels(ensembles)
         ax.set_ylabel("Ensemble member", fontsize=16)
-        ax.set_title(f"{tag}\n{name}", fontsize=16)
+        ax.set_title(f"{tag}, {name}", fontsize=16)
         ax.set_xticks(np.arange(len(periods)) - 0.5, minor=True)
         ax.set_yticks(np.arange(len(ensembles)) - 0.5, minor=True)
         ax.grid(which="minor", color="gray", linestyle="-", linewidth=0.3)
